@@ -1,22 +1,57 @@
-#!/bin/bash
+#!/usr/bin/env python3
 
-if (( $# < 2 )); then
-  echo "kubectl appshow <kind> <instance>"
-  exit 0
-fi
+import json
+import subprocess
+import sys
 
-echo "TODO (see assignment requirements)"
-
-# Requirement 4.1
-# Take following inputs in order
-# kind
-# instance
-# 
-# Check if input instance exists or not for the provided kind
-# This can be done using: kubectl get <kind>
-# If the instance does not exist, return "Instance <instance> does not exist for Kind <kind>."
-#
-# If the instance exists, query the corresponding namespace to find out
-# Pods, Deployment, Configmap, ServiceAccount, NetworkPolicy
+RESOURCE_KINDS = ("pod", "deployment", "configmap", "serviceaccount", "networkpolicy")
+NAMESPACE_DEFAULTS = {
+    ("configmap", "kube-root-ca.crt"),
+    ("serviceaccount", "default"),
+}
 
 
+def main():
+    if len(sys.argv) != 3:
+        print("kubectl appshow <kind> <instance>")
+        return 0 if len(sys.argv) < 3 else 2
+
+    kind, instance = sys.argv[1:]
+    try:
+        lookup = subprocess.run(
+            ["kubectl", "get", "--ignore-not-found", "-o", "name", "--", kind, instance],
+            check=True,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        if not lookup.stdout.strip():
+            print(f"Instance {instance} does not exist for Kind {kind}.")
+            return 0
+
+        resources = subprocess.check_output(
+            [
+                "kubectl", "get", "--namespace", instance, "-o", "json",
+                ",".join(RESOURCE_KINDS),
+            ],
+            text=True,
+        )
+    except subprocess.CalledProcessError as error:
+        return error.returncode
+    except FileNotFoundError:
+        print("kubectl is required to run appshow.", file=sys.stderr)
+        return 127
+
+    names_by_kind = {kind: [] for kind in RESOURCE_KINDS}
+    for resource in json.loads(resources)["items"]:
+        resource_kind = resource["kind"].lower()
+        name = resource["metadata"]["name"]
+        if (resource_kind, name) not in NAMESPACE_DEFAULTS:
+            names_by_kind[resource_kind].append(name)
+
+    result = {kind: min(names, default=None) for kind, names in names_by_kind.items()}
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
