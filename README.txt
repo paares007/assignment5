@@ -1,3 +1,11 @@
+Name: Pablo Arango
+EID: pa22877
+appURL1: http://34.31.90.235:32760
+appURL2: http://34.31.90.235:32761
+No comments
+
+
+
 Setup
 -----
 
@@ -24,7 +32,7 @@ Setup
    - https://console.cloud.google.com/apis/library/browse?filter=category:compute&project=<your-project-name>
 
 4) Create GKE cluster
-   - ./create-gke-cluster.sh <gcp-project-id> cluster1
+   - ./create-gke-cluster.sh assignment5-515503 cluster1
 
 5) Once the cluster is created, you can open traffic to the ports on your cluster VM by following these steps:
    -  Go to VPC Network -> Firewall -> Select the rule that has following name:
@@ -62,8 +70,8 @@ until kubectl get pods -A | grep kubeplus | grep Running; do echo "Waiting for K
 
    # Requirement 1.1
    # Note that we do not need to connect Docker CLI on our host to the Docker daemon inside minikube (Why?)
-   docker build -t gcr.io/<gcp-project-id>/pa22877-assignment5:latest .
-   docker push gcr.io/<gcp-project-id>/pa22877-assignment5:latest
+   docker build -t gcr.io/assignment5-515503/pa22877-assignment5:latest .
+   docker push gcr.io/assignment5-515503/pa22877-assignment5:latest
 
    - FOR Mac with ARM processor:
       The image default using above command will be for ARM architecture.
