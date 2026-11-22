@@ -1,0 +1,6 @@
+This project required a lot of debugging since it was guided yet
+not explicit on how to handle many of the situations related to the
+different arquitectures that we could be using. This being said I used
+some Codex to debug and it helped me run the correct commands ont he CLI
+in order to come up with the good solutions to the code, however
+he only pointed out suggestions and I was the one who did all of the work

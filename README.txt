@@ -119,6 +119,8 @@ APP URL:
 ---------
 Include your app endpint app url here:
 
+appURL1: http://34.31.90.235:32760
+appURL2: http://34.31.90.235:32761
 
 NOTE:
 -----
